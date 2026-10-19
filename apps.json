@@ -8,5 +8,10 @@
     "slug": "brush",
     "name": "Two-Minute Brush",
     "description": "Two-minute toothbrush timer with a mouth map and a prize picture"
+  },
+  {
+    "slug": "two-minute-drill",
+    "name": "Two-Minute Drill",
+    "description": "Two-minute toothbrush timer with a mouth map and a reward picture, scoreboard style"
   }
 ]
