@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Light My Menorah",
   "short_name": "Light My Men",
-  "description": "Share your menorah link. Each friend who opens it lights one of your Chanukah candles",
+  "description": "Friends scan your menorah's QR code to light your Chanukah candles",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

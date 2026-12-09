@@ -20,15 +20,14 @@ main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align
   padding:calc(env(safe-area-inset-top) + 32px) 20px calc(env(safe-area-inset-bottom) + 28px);text-align:center}
 h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spacing:-.01em}
 .sub{color:var(--muted);font-size:18px;margin-top:6px}
-.scene{width:100%;margin-top:22px;position:relative}
+.scene{width:100%;max-width:400px;margin-top:20px;position:relative}
 .scene svg{display:block;width:100%;height:auto}
 .glass-glow{opacity:calc(var(--glow));transition:opacity 1.2s ease}
-.status{font-size:22px;margin-top:22px;min-height:1.3em}
-.how{color:var(--muted);font-size:17px;line-height:1.5;margin-top:8px;max-width:30ch}
-button.share{margin-top:24px;font:inherit;font-size:20px;font-weight:500;color:#2A1C08;background:linear-gradient(#F6D488,#D9A84E);
-  border:0;border-radius:999px;padding:16px 34px;min-height:56px;cursor:pointer;box-shadow:0 0 calc(10px + 30px*var(--glow)) rgba(255,190,90,.35)}
-button.share:active{transform:translateY(1px)}
-button.share:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.status{font-size:22px;margin-top:18px;min-height:1.3em}
+.how{color:var(--muted);font-size:17px;line-height:1.5;margin-top:14px;max-width:30ch}
+.qr{margin-top:22px;background:#F3EAD6;border-radius:18px;padding:14px;width:min(56vw,210px);aspect-ratio:1;
+  box-shadow:0 0 calc(12px + 36px*var(--glow)) rgba(255,190,90,.35)}
+.qr svg{display:block;width:100%;height:100%}
 .hidden{display:none!important}
 .done{font-size:20px;line-height:1.5;margin-top:10px;max-width:28ch;color:var(--flame)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,20px);opacity:0;pointer-events:none;
@@ -97,10 +96,11 @@ button.share:focus-visible{outline:3px solid var(--text);outline-offset:3px}
   </div>
 
   <p class="status" id="status" aria-live="polite">&nbsp;</p>
-  <p class="how" id="how"></p>
+  <div class="qr hidden" id="qr" role="img" aria-label="QR code that lights a candle on this menorah"></div>
+  <p class="how hidden" id="how"></p>
   <p class="done hidden" id="done"></p>
-  <button class="share hidden" id="share" type="button">Share to light a candle</button>
 </main>
+<script src="qrcode.js"></script>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -191,7 +191,7 @@ button.share:focus-visible{outline:3px solid var(--text);outline-offset:3px}
     const full = count >= needed;
     $('status').textContent = count === 0 ? 'No candles lit yet' : full ? `All ${WORD[needed]} lights are burning` : `${count} of ${needed} lit`;
     $('how').classList.toggle('hidden', full);
-    $('share').classList.toggle('hidden', full);
+    $('qr').classList.toggle('hidden', full);
     $('done').classList.toggle('hidden', !full);
     shown = count;
   }
@@ -224,34 +224,30 @@ button.share:focus-visible{outline:3px solid var(--text);outline-offset:3px}
   }
 
   async function lightFriend(from){
-    if (from === me) { toast('This is your own link. Send it to someone else so they can light a candle.'); return; }
+    if (from === me) { toast('This is your own code. Have someone else scan it to light a candle.'); return; }
     if (!N || !configured) return;
     try {
       const res = await rpc('menorah_light', { p_owner: from, p_night: key, p_opener: me, p_needed: needed });
       const msg = {
-        lit: "You lit a candle on your friend's menorah. Now share yours so others can light it.",
+        lit: "You lit a candle on your friend's menorah. Now have friends scan yours.",
         already: 'You already lit a candle on this menorah tonight.',
-        full: 'That menorah is already fully lit. Share yours so others can light it.',
-        self: 'This is your own link. Send it to someone else so they can light a candle.',
-        invalid: "This link doesn't work. Ask your friend to share it again."
+        full: 'That menorah is already fully lit. Have friends scan yours.',
+        self: 'This is your own code. Have someone else scan it to light a candle.',
+        invalid: "This code didn't work. Ask your friend to show it again."
       }[res];
       if (msg) toast(msg);
     } catch (e) {
-      toast("Couldn't light the candle. Check your connection and open the link again.");
+      toast("Couldn't light the candle. Check your connection and scan the code again.");
     }
   }
 
-  async function share(){
+  function drawQR(){
     const url = location.origin + location.pathname + '?from=' + me;
-    const text = `It's the ${ORD[N].toLowerCase()} night of Chanukah. Open this to light a candle on my menorah.`;
-    if (navigator.share) {
-      try { await navigator.share({ title: 'Light my menorah', text, url }); } catch (e) {}
-      return;
-    }
-    try { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied. Paste it in a message to a friend.'); }
-    catch (e) { prompt('Copy this link and send it to a friend:', url); }
+    try {
+      const q = qrcode(0, 'M'); q.addData(url); q.make();
+      $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace('fill="white"', 'fill="#F3EAD6"').replace(/<path /, '<path fill="#1A1206" ');
+    } catch (e) { $('qr').textContent = url; }
   }
-  $('share').addEventListener('click', share);
 
   // ---- Start ----
   drawMenorah();
@@ -259,7 +255,9 @@ button.share:focus-visible{outline:3px solid var(--text);outline-offset:3px}
   if (N) {
     $('title').textContent = `${ORD[N]} night`;
     $('sub').textContent = 'of Chanukah';
-    $('how').textContent = 'Share your link. Each person who opens it lights one candle, starting with the shamash.';
+    $('how').textContent = 'Have a friend scan this with their phone camera. Each new person lights one candle, starting with the shamash.';
+    drawQR();
+    $('qr').classList.remove('hidden'); $('how').classList.remove('hidden');
     $('done').textContent = 'Your menorah is fully lit. Chag Chanukah sameach!';
     setLit(0);
     if (!configured) $('status').textContent = 'Not connected yet';
