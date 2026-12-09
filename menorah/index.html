@@ -35,6 +35,20 @@ h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spaci
   box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .35s,transform .35s}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 
+.help{position:fixed;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 16px);width:48px;height:48px;border-radius:50%;
+  border:0;background:linear-gradient(#F6D488,#C99A44);color:#2A1C08;font:500 24px/1 "Frank Ruhl Libre",Georgia,serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:5}
+.help:focus-visible,.intro button:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.intro{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(6,10,20,.72);
+  opacity:0;pointer-events:none;transition:opacity .3s}
+.intro.show{opacity:1;pointer-events:auto}
+.intro .card{width:min(100%,360px);background:#F3EAD6;color:#2A1C08;border-radius:20px;padding:28px 24px 22px;text-align:center;
+  box-shadow:0 0 60px rgba(255,180,80,.25),0 20px 40px rgba(0,0,0,.5);transform:translateY(12px);transition:transform .3s}
+.intro.show .card{transform:none}
+.intro h2{font-weight:500;font-size:30px;line-height:1.15}
+.intro p{font-size:18px;line-height:1.55;margin-top:12px}
+.intro button{margin-top:22px;font:inherit;font-size:20px;font-weight:500;color:#F3EAD6;background:#2A1C08;border:0;border-radius:999px;padding:14px 44px;min-height:52px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.intro,.intro .card{transition:none}}
+
 /* candles and flames */
 .flame{transform-box:fill-box;transform-origin:50% 100%;opacity:0;transform:scale(.15);transition:opacity .5s ease,transform .7s cubic-bezier(.2,1.6,.4,1)}
 .slot.lit .flame{opacity:1;transform:scale(1)}
@@ -90,6 +104,14 @@ h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spaci
 </main>
 <script src="qrcode.js"></script>
 <div class="toast" id="toast" role="status"></div>
+<button class="help" id="help" type="button" aria-label="How this works">?</button>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+  <div class="card">
+    <h2 id="intro-title">Spread the light</h2>
+    <p>Chanukah is about sharing the light. Each friend who scans your QR code lights one candle on your menorah, starting with the shamash. Light them all tonight!</p>
+    <button type="button" id="intro-start">Start</button>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -172,8 +194,21 @@ h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spaci
 
   const $ = id => document.getElementById(id);
   let toastTimer;
-  function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 7000); }
+  let pendingToast = null;
+  function toast(msg){ if ($('intro').classList.contains('show')) { pendingToast = msg; return; } const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 7000); }
   $('toast').addEventListener('click', () => $('toast').classList.remove('show'));
+
+  // ---- Welcome card (first open, and from the ? button) ----
+  function openIntro(){ $('intro').classList.add('show'); $('intro-start').focus(); }
+  function closeIntro(){
+    $('intro').classList.remove('show'); store.set('seen', '1'); $('help').focus({ preventScroll: true });
+    if (pendingToast) { const m = pendingToast; pendingToast = null; setTimeout(() => toast(m), 250); }
+  }
+  $('help').addEventListener('click', openIntro);
+  $('intro-start').addEventListener('click', closeIntro);
+  $('intro').addEventListener('click', e => { if (e.target === $('intro')) closeIntro(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('intro').classList.contains('show')) closeIntro(); });
+  if (!store.get('seen')) openIntro();
 
   // ---- Backend calls ----
   const configured = !SUPABASE_URL.startsWith('__');
