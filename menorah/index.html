@@ -20,8 +20,8 @@ main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align
   padding:calc(env(safe-area-inset-top) + 32px) 20px calc(env(safe-area-inset-bottom) + 28px);text-align:center}
 h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spacing:-.01em}
 .sub{color:var(--muted);font-size:18px;margin-top:6px}
-.scene{width:100%;max-width:400px;margin-top:20px;position:relative}
-.scene svg{display:block;width:100%;height:auto}
+.scene{width:100%;max-width:380px;margin-top:20px;position:relative}
+.scene svg{display:block;width:100%;height:auto;border-radius:4px}
 .glass-glow{opacity:calc(var(--glow));transition:opacity 1.2s ease}
 .status{font-size:22px;margin-top:18px;min-height:1.3em}
 .how{color:var(--muted);font-size:17px;line-height:1.5;margin-top:14px;max-width:30ch}
@@ -64,7 +64,7 @@ h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spaci
   <p class="sub" id="sub">&nbsp;</p>
 
   <div class="scene">
-    <svg id="svg" viewBox="0 0 360 416" role="img" aria-label="Menorah in a window">
+    <svg id="svg" viewBox="0 0 360 466.2" role="img" aria-label="Menorah in a window">
       <defs>
         <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F182D"/><stop offset="1" stop-color="#22304F"/></linearGradient>
         <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A6A2E"/><stop offset=".45" stop-color="#E0BD6A"/><stop offset="1" stop-color="#9C7735"/></linearGradient>
@@ -72,26 +72,14 @@ h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spaci
         <linearGradient id="wax" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9CDB1"/><stop offset=".4" stop-color="#F6EEDB"/><stop offset="1" stop-color="#CFC2A4"/></linearGradient>
         <radialGradient id="flameFill" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#FFF7DC"/><stop offset=".35" stop-color="#FFD36E"/><stop offset=".8" stop-color="#FF9A2E"/><stop offset="1" stop-color="#E8661A" stop-opacity=".2"/></radialGradient>
         <radialGradient id="haloFill"><stop offset="0" stop-color="#FFC45C" stop-opacity=".55"/><stop offset=".4" stop-color="#FFAA44" stop-opacity=".18"/><stop offset="1" stop-color="#FF9933" stop-opacity="0"/></radialGradient>
-        <radialGradient id="roomGlow" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#FFB45A" stop-opacity=".32"/><stop offset="1" stop-color="#FFB45A" stop-opacity="0"/></radialGradient>
+        <radialGradient id="roomGlow" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="#FFB45A" stop-opacity=".32"/><stop offset="1" stop-color="#FFB45A" stop-opacity="0"/></radialGradient>
         <clipPath id="pane"><rect x="16" y="14" width="328" height="358"/></clipPath>
       </defs>
-      <!-- window -->
-      <rect x="0" y="0" width="360" height="376" fill="var(--wood)"/>
-      <rect x="16" y="14" width="328" height="358" fill="url(#glass)"/>
-      <g clip-path="url(#pane)" opacity=".7">
-        <circle cx="52" cy="44" r="1" fill="#C8CFE0"/><circle cx="118" cy="30" r=".8" fill="#C8CFE0"/><circle cx="300" cy="52" r="1.1" fill="#C8CFE0"/>
-        <circle cx="250" cy="28" r=".7" fill="#C8CFE0"/><circle cx="84" cy="88" r=".6" fill="#C8CFE0"/><circle cx="322" cy="104" r=".7" fill="#C8CFE0"/>
-        <path d="M16 338 L60 338 L60 314 L96 314 L96 328 L140 328 L140 306 L168 306 L168 338 L214 338 L214 320 L252 320 L252 302 L290 302 L290 332 L344 332 L344 372 L16 372Z" fill="#0A1120"/>
-        <rect x="70" y="322" width="6" height="7" fill="#E9B85E" opacity=".5"/><rect x="262" y="312" width="6" height="7" fill="#E9B85E" opacity=".45"/><rect x="302" y="342" width="6" height="7" fill="#E9B85E" opacity=".35"/>
-      </g>
-      <rect class="glass-glow" x="16" y="14" width="328" height="358" fill="url(#roomGlow)"/>
+      <image href="window.jpg" x="0" y="0" width="360" height="466.2"/>
+      <rect class="glass-glow" x="0" y="0" width="360" height="466.2" fill="url(#roomGlow)"/>
       <g id="halos"></g>
-      <!-- sill -->
-      <rect x="-4" y="372" width="368" height="14" rx="2" fill="var(--wood-light)"/>
-      <rect x="0" y="386" width="360" height="30" fill="var(--wood)"/>
-      <!-- menorah -->
       <g id="candles"></g>
-      <image href="menorah.png" x="50" y="117.7" width="260" height="254.3"/>
+      <image href="menorah.png" x="70" y="197" width="220" height="215.1"/>
     </svg>
   </div>
 
@@ -144,11 +132,11 @@ h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spaci
   // ---- Drawing ----
   const NS = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
-  // Geometry measured from menorah.png (1134 x 1109 source pixels, drawn 260 wide at x=50, y=117.7).
-  const MS = 260 / 1134, MX = 50, MY = 117.7;
+  // Geometry measured from menorah.png (1134 x 1109 source pixels, drawn 220 wide at x=70, y=197).
+  const MS = 220 / 1134, MX = 70, MY = 197;
   const ROW_X = [59, 189, 318, 448, 685, 815, 944, 1074].map(x => MX + x*MS);
   const ROW_RIM = MY + 192*MS, SHAMASH_X = MX + 567*MS, SHAMASH_RIM = MY + 4*MS;
-  const CW = 13, CH = 66, WICK = 0.49, FW = 15, FH = 30;
+  const CW = 11, CH = 56, WICK = 0.49, FW = 12.6, FH = 25;
 
   // Lighting order: shamash, then tonight's newest candle (leftmost) moving right.
   const order = [];
@@ -156,12 +144,12 @@ h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spaci
     const g = document.getElementById('candles'), halos = document.getElementById('halos');
     const add = (x, rim) => {
       const slot = el('g', { class: 'slot' }, g);
-      const bottom = rim + 8, top = bottom - CH;
+      const bottom = rim + 6, top = bottom - CH;
       el('image', { href: 'candle.png', x: x - WICK*CW, y: top, width: CW, height: CH, preserveAspectRatio: 'none' }, slot);
       const fl = el('g', { class: 'flame' }, slot);
       const b = el('g', { class: 'body' }, fl);
       el('image', { href: 'flame.png', x: x - FW/2, y: top + 4 - FH, width: FW, height: FH }, b);
-      const halo = el('circle', { class: 'halo', cx: x, cy: top - FH/2, r: 46, fill: 'url(#haloFill)' }, halos);
+      const halo = el('circle', { class: 'halo', cx: x, cy: top - FH/2, r: 38, fill: 'url(#haloFill)' }, halos);
       return { slot, halo };
     };
     if (!N) return;
