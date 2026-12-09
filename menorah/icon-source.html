@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><style>html,body{margin:0;height:100%;background:#0D1527}body{display:flex;align-items:center;justify-content:center}svg{width:70vmin;height:70vmin}</style></head><body>
+<svg viewBox="0 0 200 200"><defs>
+<linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#9A7633"/><stop offset=".5" stop-color="#E6C473"/><stop offset="1" stop-color="#A88238"/></linearGradient>
+<radialGradient id="f" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#FFF7DC"/><stop offset=".4" stop-color="#FFD36E"/><stop offset="1" stop-color="#FF9A2E"/></radialGradient>
+<radialGradient id="g"><stop offset="0" stop-color="#FFB850" stop-opacity=".45"/><stop offset="1" stop-color="#FFB850" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="100" cy="78" rx="100" ry="60" fill="url(#g)"/>
+<g id="m"></g></svg>
+<script>
+const NS='http://www.w3.org/2000/svg',g=document.getElementById('m');
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);g.appendChild(e);return e};
+const X=i=>100+(i-3.5)*22, cup=100;
+for(let i=0;i<8;i++){const dx=Math.abs(X(i)-100);el('line',{x1:X(i),y1:cup+6,x2:100,y2:cup+6+dx*.55,stroke:'url(#b)','stroke-width':5,'stroke-linecap':'round'})}
+el('rect',{x:96,y:70,width:8,height:94,fill:'url(#b)'});
+el('path',{d:'M88 160 L112 160 L128 170 L72 170 Z',fill:'url(#b)'});
+const flame=(x,y)=>el('path',{d:`M${x} ${y} C${x-6} ${y-5} ${x-5} ${y-13} ${x} ${y-22} C${x+5} ${y-13} ${x+6} ${y-5} ${x} ${y} Z`,fill:'url(#f)'});
+for(let i=0;i<8;i++){el('rect',{x:X(i)-7,y:cup-2,width:14,height:8,rx:2,fill:'url(#b)'});flame(X(i),cup-5)}
+el('rect',{x:93,y:68,width:14,height:8,rx:2,fill:'url(#b)'});flame(100,65);
+</script></body></html>

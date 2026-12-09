@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Light My Menorah</title>
+<style>
+@font-face{font-family:"Frank Ruhl Libre";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/frank-ruhl-libre-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Frank Ruhl Libre";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/frank-ruhl-libre-latin-500-normal.woff2) format("woff2")}
+:root{
+  --night:#0D1527; --glass-top:#101A31; --glass-bottom:#1F2B4A;
+  --wood:#3B2D1F; --wood-light:#54412C;
+  --wax:#EFE5CE; --text:#EEE7D7; --muted:#949CB1; --flame:#FFC35A;
+  --glow:0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--night);color:var(--text);font-family:"Frank Ruhl Libre",Georgia,serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;max-width:480px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 32px) 20px calc(env(safe-area-inset-bottom) + 28px);text-align:center}
+h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:18px;margin-top:6px}
+.scene{width:100%;margin-top:22px;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.glass-glow{opacity:calc(var(--glow));transition:opacity 1.2s ease}
+.status{font-size:22px;margin-top:22px;min-height:1.3em}
+.how{color:var(--muted);font-size:17px;line-height:1.5;margin-top:8px;max-width:30ch}
+button.share{margin-top:24px;font:inherit;font-size:20px;font-weight:500;color:#2A1C08;background:linear-gradient(#F6D488,#D9A84E);
+  border:0;border-radius:999px;padding:16px 34px;min-height:56px;cursor:pointer;box-shadow:0 0 calc(10px + 30px*var(--glow)) rgba(255,190,90,.35)}
+button.share:active{transform:translateY(1px)}
+button.share:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.hidden{display:none!important}
+.done{font-size:20px;line-height:1.5;margin-top:10px;max-width:28ch;color:var(--flame)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  width:min(92vw,420px);background:#F3EAD6;color:#2A1C08;border-radius:14px;padding:16px 18px;font-size:17px;line-height:1.45;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .35s,transform .35s}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+
+/* candles and flames */
+.flame{transform-box:fill-box;transform-origin:50% 100%;opacity:0;transform:scale(.15);transition:opacity .5s ease,transform .7s cubic-bezier(.2,1.6,.4,1)}
+.slot.lit .flame{opacity:1;transform:scale(1)}
+.flame .body{transform-box:fill-box;transform-origin:50% 100%;animation:flicker 2.6s ease-in-out infinite}
+.slot:nth-child(2n) .flame .body{animation-duration:2.1s;animation-delay:-.7s}
+.slot:nth-child(3n) .flame .body{animation-duration:3.1s;animation-delay:-1.3s}
+@keyframes flicker{0%,100%{transform:scale(1,1) skewX(0)}25%{transform:scale(.96,1.05) skewX(2deg)}50%{transform:scale(1.03,.94) skewX(-1.5deg)}75%{transform:scale(.98,1.03) skewX(1deg)}}
+.halo{opacity:0;transition:opacity 1s ease}
+.slot.lit .halo{opacity:1}
+.slot.lit .wick{stroke:#1A120A}
+@media (prefers-reduced-motion:reduce){.flame .body{animation:none}.flame{transition:opacity .3s}}
+</style>
+<!-- pwa:head -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0D1527">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Light My Menorah">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<!-- /pwa:head -->
+</head>
+<body>
+<main>
+  <h1 id="title">&nbsp;</h1>
+  <p class="sub" id="sub">&nbsp;</p>
+
+  <div class="scene">
+    <svg id="svg" viewBox="0 0 360 340" role="img" aria-label="Menorah in a window">
+      <defs>
+        <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F182D"/><stop offset="1" stop-color="#22304F"/></linearGradient>
+        <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A6A2E"/><stop offset=".45" stop-color="#E0BD6A"/><stop offset="1" stop-color="#9C7735"/></linearGradient>
+        <linearGradient id="brassV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8B462"/><stop offset="1" stop-color="#8E6C2F"/></linearGradient>
+        <linearGradient id="wax" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9CDB1"/><stop offset=".4" stop-color="#F6EEDB"/><stop offset="1" stop-color="#CFC2A4"/></linearGradient>
+        <radialGradient id="flameFill" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#FFF7DC"/><stop offset=".35" stop-color="#FFD36E"/><stop offset=".8" stop-color="#FF9A2E"/><stop offset="1" stop-color="#E8661A" stop-opacity=".2"/></radialGradient>
+        <radialGradient id="haloFill"><stop offset="0" stop-color="#FFC45C" stop-opacity=".55"/><stop offset=".4" stop-color="#FFAA44" stop-opacity=".18"/><stop offset="1" stop-color="#FF9933" stop-opacity="0"/></radialGradient>
+        <radialGradient id="roomGlow" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#FFB45A" stop-opacity=".32"/><stop offset="1" stop-color="#FFB45A" stop-opacity="0"/></radialGradient>
+        <clipPath id="pane"><rect x="16" y="14" width="328" height="282"/></clipPath>
+      </defs>
+      <!-- window -->
+      <rect x="0" y="0" width="360" height="300" fill="var(--wood)"/>
+      <rect x="16" y="14" width="328" height="282" fill="url(#glass)"/>
+      <g clip-path="url(#pane)" opacity=".7">
+        <circle cx="52" cy="44" r="1" fill="#C8CFE0"/><circle cx="118" cy="30" r=".8" fill="#C8CFE0"/><circle cx="300" cy="52" r="1.1" fill="#C8CFE0"/>
+        <circle cx="250" cy="28" r=".7" fill="#C8CFE0"/><circle cx="84" cy="88" r=".6" fill="#C8CFE0"/><circle cx="322" cy="104" r=".7" fill="#C8CFE0"/>
+        <path d="M16 262 L60 262 L60 238 L96 238 L96 252 L140 252 L140 230 L168 230 L168 262 L214 262 L214 244 L252 244 L252 226 L290 226 L290 256 L344 256 L344 296 L16 296Z" fill="#0A1120"/>
+        <rect x="70" y="246" width="6" height="7" fill="#E9B85E" opacity=".5"/><rect x="262" y="236" width="6" height="7" fill="#E9B85E" opacity=".45"/><rect x="302" y="266" width="6" height="7" fill="#E9B85E" opacity=".35"/>
+      </g>
+      <rect class="glass-glow" x="16" y="14" width="328" height="282" fill="url(#roomGlow)"/>
+      <g id="halos"></g>
+      <!-- sill -->
+      <rect x="-4" y="296" width="368" height="14" rx="2" fill="var(--wood-light)"/>
+      <rect x="0" y="310" width="360" height="30" fill="var(--wood)"/>
+      <!-- menorah -->
+      <g id="menorah"></g>
+      <g id="candles"></g>
+    </svg>
+  </div>
+
+  <p class="status" id="status" aria-live="polite">&nbsp;</p>
+  <p class="how" id="how"></p>
+  <p class="done hidden" id="done"></p>
+  <button class="share hidden" id="share" type="button">Share to light a candle</button>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  // ---- Backend (Supabase). The publishable key is meant to be public. ----
+  const SUPABASE_URL = '__SUPABASE_URL__';
+  const SUPABASE_KEY = '__SUPABASE_KEY__';
+
+  // ---- Storage (all keys prefixed with the slug) ----
+  const P = 'menorah:';
+  const store = {
+    get(k){ try { return localStorage.getItem(P + k); } catch (e) { return null; } },
+    set(k, v){ try { localStorage.setItem(P + k, v); } catch (e) {} }
+  };
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() :
+    'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+  let me = store.get('id');
+  if (!me || !/^[0-9a-f-]{36}$/.test(me)) { me = uuid(); store.set('id', me); }
+
+  // ---- Which night is it? ----
+  const HEB = new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' });
+  const noon = (d, add = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + add, 12);
+  const isFirstDay = d => { const p = HEB.formatToParts(d); const day = +p.find(x => x.type === 'day').value; const m = p.find(x => x.type === 'month').value; return day === 25 && /^Kislev/i.test(m); };
+  // The app moves to the next night at a fixed evening time (earlier on Friday, later on Saturday night).
+  const switchAt = d => d.getDay() === 5 ? 13*60 : d.getDay() === 6 ? 17*60 + 45 : 16*60 + 30;
+  const params = new URLSearchParams(location.search);
+  const now = params.get('at') ? new Date(params.get('at')) : new Date();
+  function tonight(t){
+    const mins = t.getHours()*60 + t.getMinutes();
+    const evening = noon(t, mins >= switchAt(t) ? 0 : -1);
+    for (let k = 0; k < 8; k++) if (isFirstDay(noon(evening, 1 - k))) return { night: k + 1, evening };
+    return { night: 0, evening };
+  }
+  function nextStart(from){ for (let i = 1; i < 420; i++) { const d = noon(from, i); if (isFirstDay(d)) return noon(d, -1); } return null; }
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const T = tonight(now);
+  const N = T.night, key = ymd(T.evening), needed = N + 1;
+  const ORD = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'];
+  const WORD = ['zero','one','two','three','four','five','six','seven','eight','nine'];
+
+  // ---- Drawing ----
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const CUP_TOP = 168, SHAMASH_TOP = 116, CANDLE_H = 44;
+  const cupX = i => 180 + (i - 3.5) * 36;
+
+  function drawMenorah(){
+    const g = document.getElementById('menorah');
+    // arms
+    for (let i = 0; i < 8; i++) {
+      const x = cupX(i), dx = Math.abs(x - 180);
+      el('line', { x1: x, y1: CUP_TOP + 12, x2: 180, y2: CUP_TOP + 12 + dx*0.5, stroke: 'url(#brassV)', 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
+    }
+    // stem and foot
+    el('rect', { x: 176, y: SHAMASH_TOP + 10, width: 8, height: 280 - SHAMASH_TOP - 10, fill: 'url(#brass)' }, g);
+    el('path', { d: 'M168 278 L192 278 L214 292 Q216 296 210 296 L150 296 Q144 296 146 292 Z', fill: 'url(#brass)' }, g);
+    // cups
+    for (let i = 0; i < 8; i++) el('path', { d: `M${cupX(i)-10} ${CUP_TOP} L${cupX(i)+10} ${CUP_TOP} L${cupX(i)+6} ${CUP_TOP+12} L${cupX(i)-6} ${CUP_TOP+12} Z`, fill: 'url(#brass)' }, g);
+    el('path', { d: `M170 ${SHAMASH_TOP} L190 ${SHAMASH_TOP} L186 ${SHAMASH_TOP+12} L174 ${SHAMASH_TOP+12} Z`, fill: 'url(#brass)' }, g);
+  }
+
+  // Lighting order: shamash, then tonight's newest candle (leftmost) moving right.
+  const order = [];
+  function drawCandles(){
+    const g = document.getElementById('candles'), halos = document.getElementById('halos');
+    const add = (x, top) => {
+      const slot = el('g', { class: 'slot' }, g);
+      el('rect', { x: x - 5, y: top - CANDLE_H, width: 10, height: CANDLE_H, rx: 1.5, fill: 'url(#wax)' }, slot);
+      el('line', { class: 'wick', x1: x, y1: top - CANDLE_H, x2: x, y2: top - CANDLE_H - 5, stroke: '#4A3E30', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, slot);
+      const fl = el('g', { class: 'flame' }, slot);
+      const b = el('g', { class: 'body' }, fl);
+      const fy = top - CANDLE_H - 3;
+      el('path', { d: `M${x} ${fy} C${x-7} ${fy-5} ${x-6} ${fy-15} ${x} ${fy-26} C${x+6} ${fy-15} ${x+7} ${fy-5} ${x} ${fy} Z`, fill: 'url(#flameFill)' }, b);
+      el('ellipse', { cx: x, cy: fy - 4, rx: 2.2, ry: 3.4, fill: '#9DB8FF', opacity: .55 }, b);
+      const halo = el('circle', { class: 'halo', cx: x, cy: fy - 12, r: 46, fill: 'url(#haloFill)' }, halos);
+      return { slot, halo };
+    };
+    if (!N) return;
+    order.push(add(180, SHAMASH_TOP));
+    for (let i = 8 - N; i < 8; i++) order.push(add(cupX(i), CUP_TOP));
+  }
+
+  let shown = -1;
+  function setLit(count){
+    count = Math.max(0, Math.min(count, needed));
+    order.forEach((o, i) => { const on = i < count; o.slot.classList.toggle('lit', on); o.halo.classList.toggle('lit', on); o.halo.style.opacity = on ? 1 : 0; });
+    document.documentElement.style.setProperty('--glow', (count / needed).toFixed(3));
+    const full = count >= needed;
+    $('status').textContent = count === 0 ? 'No candles lit yet' : full ? `All ${WORD[needed]} lights are burning` : `${count} of ${needed} lit`;
+    $('how').classList.toggle('hidden', full);
+    $('share').classList.toggle('hidden', full);
+    $('done').classList.toggle('hidden', !full);
+    shown = count;
+  }
+
+  const $ = id => document.getElementById(id);
+  let toastTimer;
+  function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 7000); }
+  $('toast').addEventListener('click', () => $('toast').classList.remove('show'));
+
+  // ---- Backend calls ----
+  const configured = !SUPABASE_URL.startsWith('__');
+  async function rpc(fn, args){
+    const h = { 'Content-Type': 'application/json', apikey: SUPABASE_KEY };
+    if (SUPABASE_KEY.startsWith('eyJ')) h.Authorization = 'Bearer ' + SUPABASE_KEY;
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: h, body: JSON.stringify(args), cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+  let offline = false;
+  async function refresh(){
+    if (!N || !configured) return;
+    try {
+      const c = await rpc('menorah_count', { p_owner: me, p_night: key });
+      offline = false;
+      if (c !== shown) setLit(c);
+    } catch (e) {
+      offline = true;
+      $('status').textContent = "Can't reach your menorah. Check your connection.";
+    }
+  }
+
+  async function lightFriend(from){
+    if (from === me) { toast('This is your own link. Send it to someone else so they can light a candle.'); return; }
+    if (!N || !configured) return;
+    try {
+      const res = await rpc('menorah_light', { p_owner: from, p_night: key, p_opener: me, p_needed: needed });
+      const msg = {
+        lit: "You lit a candle on your friend's menorah. Now share yours so others can light it.",
+        already: 'You already lit a candle on this menorah tonight.',
+        full: 'That menorah is already fully lit. Share yours so others can light it.',
+        self: 'This is your own link. Send it to someone else so they can light a candle.',
+        invalid: "This link doesn't work. Ask your friend to share it again."
+      }[res];
+      if (msg) toast(msg);
+    } catch (e) {
+      toast("Couldn't light the candle. Check your connection and open the link again.");
+    }
+  }
+
+  async function share(){
+    const url = location.origin + location.pathname + '?from=' + me;
+    const text = `It's the ${ORD[N].toLowerCase()} night of Chanukah. Open this to light a candle on my menorah.`;
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Light my menorah', text, url }); } catch (e) {}
+      return;
+    }
+    try { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied. Paste it in a message to a friend.'); }
+    catch (e) { prompt('Copy this link and send it to a friend:', url); }
+  }
+  $('share').addEventListener('click', share);
+
+  // ---- Start ----
+  drawMenorah();
+  drawCandles();
+  if (N) {
+    $('title').textContent = `${ORD[N]} night`;
+    $('sub').textContent = 'of Chanukah';
+    $('how').textContent = 'Share your link. Each person who opens it lights one candle, starting with the shamash.';
+    $('done').textContent = 'Your menorah is fully lit. Chag Chanukah sameach!';
+    setLit(0);
+    if (!configured) $('status').textContent = 'Not connected yet';
+  } else {
+    const s = nextStart(T.evening);
+    $('title').textContent = 'Chanukah begins';
+    $('sub').textContent = s ? 'the evening of ' + s.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+    $('status').textContent = 'Come back then to light your menorah.';
+  }
+
+  (async () => {
+    const from = params.get('from');
+    if (from) {
+      history.replaceState(null, '', location.pathname + (params.get('at') ? '?at=' + encodeURIComponent(params.get('at')) : ''));
+      await lightFriend(from);
+    }
+    await refresh();
+  })();
+  setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 10000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+})();
+</script>
+<script>/* PWA: service worker registration (added by tools/pwaify.py) */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      reg.update && reg.update();
+    }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
