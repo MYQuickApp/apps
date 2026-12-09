@@ -64,7 +64,7 @@ h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spaci
   <p class="sub" id="sub">&nbsp;</p>
 
   <div class="scene">
-    <svg id="svg" viewBox="0 0 360 340" role="img" aria-label="Menorah in a window">
+    <svg id="svg" viewBox="0 0 360 416" role="img" aria-label="Menorah in a window">
       <defs>
         <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F182D"/><stop offset="1" stop-color="#22304F"/></linearGradient>
         <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A6A2E"/><stop offset=".45" stop-color="#E0BD6A"/><stop offset="1" stop-color="#9C7735"/></linearGradient>
@@ -73,25 +73,25 @@ h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spaci
         <radialGradient id="flameFill" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#FFF7DC"/><stop offset=".35" stop-color="#FFD36E"/><stop offset=".8" stop-color="#FF9A2E"/><stop offset="1" stop-color="#E8661A" stop-opacity=".2"/></radialGradient>
         <radialGradient id="haloFill"><stop offset="0" stop-color="#FFC45C" stop-opacity=".55"/><stop offset=".4" stop-color="#FFAA44" stop-opacity=".18"/><stop offset="1" stop-color="#FF9933" stop-opacity="0"/></radialGradient>
         <radialGradient id="roomGlow" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#FFB45A" stop-opacity=".32"/><stop offset="1" stop-color="#FFB45A" stop-opacity="0"/></radialGradient>
-        <clipPath id="pane"><rect x="16" y="14" width="328" height="282"/></clipPath>
+        <clipPath id="pane"><rect x="16" y="14" width="328" height="358"/></clipPath>
       </defs>
       <!-- window -->
-      <rect x="0" y="0" width="360" height="300" fill="var(--wood)"/>
-      <rect x="16" y="14" width="328" height="282" fill="url(#glass)"/>
+      <rect x="0" y="0" width="360" height="376" fill="var(--wood)"/>
+      <rect x="16" y="14" width="328" height="358" fill="url(#glass)"/>
       <g clip-path="url(#pane)" opacity=".7">
         <circle cx="52" cy="44" r="1" fill="#C8CFE0"/><circle cx="118" cy="30" r=".8" fill="#C8CFE0"/><circle cx="300" cy="52" r="1.1" fill="#C8CFE0"/>
         <circle cx="250" cy="28" r=".7" fill="#C8CFE0"/><circle cx="84" cy="88" r=".6" fill="#C8CFE0"/><circle cx="322" cy="104" r=".7" fill="#C8CFE0"/>
-        <path d="M16 262 L60 262 L60 238 L96 238 L96 252 L140 252 L140 230 L168 230 L168 262 L214 262 L214 244 L252 244 L252 226 L290 226 L290 256 L344 256 L344 296 L16 296Z" fill="#0A1120"/>
-        <rect x="70" y="246" width="6" height="7" fill="#E9B85E" opacity=".5"/><rect x="262" y="236" width="6" height="7" fill="#E9B85E" opacity=".45"/><rect x="302" y="266" width="6" height="7" fill="#E9B85E" opacity=".35"/>
+        <path d="M16 338 L60 338 L60 314 L96 314 L96 328 L140 328 L140 306 L168 306 L168 338 L214 338 L214 320 L252 320 L252 302 L290 302 L290 332 L344 332 L344 372 L16 372Z" fill="#0A1120"/>
+        <rect x="70" y="322" width="6" height="7" fill="#E9B85E" opacity=".5"/><rect x="262" y="312" width="6" height="7" fill="#E9B85E" opacity=".45"/><rect x="302" y="342" width="6" height="7" fill="#E9B85E" opacity=".35"/>
       </g>
-      <rect class="glass-glow" x="16" y="14" width="328" height="282" fill="url(#roomGlow)"/>
+      <rect class="glass-glow" x="16" y="14" width="328" height="358" fill="url(#roomGlow)"/>
       <g id="halos"></g>
       <!-- sill -->
-      <rect x="-4" y="296" width="368" height="14" rx="2" fill="var(--wood-light)"/>
-      <rect x="0" y="310" width="360" height="30" fill="var(--wood)"/>
+      <rect x="-4" y="372" width="368" height="14" rx="2" fill="var(--wood-light)"/>
+      <rect x="0" y="386" width="360" height="30" fill="var(--wood)"/>
       <!-- menorah -->
-      <g id="menorah"></g>
       <g id="candles"></g>
+      <image href="menorah.png" x="50" y="117.7" width="260" height="254.3"/>
     </svg>
   </div>
 
@@ -144,43 +144,29 @@ h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spaci
   // ---- Drawing ----
   const NS = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
-  const CUP_TOP = 168, SHAMASH_TOP = 116, CANDLE_H = 44;
-  const cupX = i => 180 + (i - 3.5) * 36;
-
-  function drawMenorah(){
-    const g = document.getElementById('menorah');
-    // arms
-    for (let i = 0; i < 8; i++) {
-      const x = cupX(i), dx = Math.abs(x - 180);
-      el('line', { x1: x, y1: CUP_TOP + 12, x2: 180, y2: CUP_TOP + 12 + dx*0.5, stroke: 'url(#brassV)', 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
-    }
-    // stem and foot
-    el('rect', { x: 176, y: SHAMASH_TOP + 10, width: 8, height: 280 - SHAMASH_TOP - 10, fill: 'url(#brass)' }, g);
-    el('path', { d: 'M168 278 L192 278 L214 292 Q216 296 210 296 L150 296 Q144 296 146 292 Z', fill: 'url(#brass)' }, g);
-    // cups
-    for (let i = 0; i < 8; i++) el('path', { d: `M${cupX(i)-10} ${CUP_TOP} L${cupX(i)+10} ${CUP_TOP} L${cupX(i)+6} ${CUP_TOP+12} L${cupX(i)-6} ${CUP_TOP+12} Z`, fill: 'url(#brass)' }, g);
-    el('path', { d: `M170 ${SHAMASH_TOP} L190 ${SHAMASH_TOP} L186 ${SHAMASH_TOP+12} L174 ${SHAMASH_TOP+12} Z`, fill: 'url(#brass)' }, g);
-  }
+  // Geometry measured from menorah.png (1134 x 1109 source pixels, drawn 260 wide at x=50, y=117.7).
+  const MS = 260 / 1134, MX = 50, MY = 117.7;
+  const ROW_X = [59, 189, 318, 448, 685, 815, 944, 1074].map(x => MX + x*MS);
+  const ROW_RIM = MY + 192*MS, SHAMASH_X = MX + 567*MS, SHAMASH_RIM = MY + 4*MS;
+  const CW = 13, CH = 66, WICK = 0.49, FW = 15, FH = 30;
 
   // Lighting order: shamash, then tonight's newest candle (leftmost) moving right.
   const order = [];
   function drawCandles(){
     const g = document.getElementById('candles'), halos = document.getElementById('halos');
-    const add = (x, top) => {
+    const add = (x, rim) => {
       const slot = el('g', { class: 'slot' }, g);
-      el('rect', { x: x - 5, y: top - CANDLE_H, width: 10, height: CANDLE_H, rx: 1.5, fill: 'url(#wax)' }, slot);
-      el('line', { class: 'wick', x1: x, y1: top - CANDLE_H, x2: x, y2: top - CANDLE_H - 5, stroke: '#4A3E30', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, slot);
+      const bottom = rim + 8, top = bottom - CH;
+      el('image', { href: 'candle.png', x: x - WICK*CW, y: top, width: CW, height: CH, preserveAspectRatio: 'none' }, slot);
       const fl = el('g', { class: 'flame' }, slot);
       const b = el('g', { class: 'body' }, fl);
-      const fy = top - CANDLE_H - 3;
-      el('path', { d: `M${x} ${fy} C${x-7} ${fy-5} ${x-6} ${fy-15} ${x} ${fy-26} C${x+6} ${fy-15} ${x+7} ${fy-5} ${x} ${fy} Z`, fill: 'url(#flameFill)' }, b);
-      el('ellipse', { cx: x, cy: fy - 4, rx: 2.2, ry: 3.4, fill: '#9DB8FF', opacity: .55 }, b);
-      const halo = el('circle', { class: 'halo', cx: x, cy: fy - 12, r: 46, fill: 'url(#haloFill)' }, halos);
+      el('image', { href: 'flame.png', x: x - FW/2, y: top + 4 - FH, width: FW, height: FH }, b);
+      const halo = el('circle', { class: 'halo', cx: x, cy: top - FH/2, r: 46, fill: 'url(#haloFill)' }, halos);
       return { slot, halo };
     };
     if (!N) return;
-    order.push(add(180, SHAMASH_TOP));
-    for (let i = 8 - N; i < 8; i++) order.push(add(cupX(i), CUP_TOP));
+    order.push(add(SHAMASH_X, SHAMASH_RIM));
+    for (let i = 8 - N; i < 8; i++) order.push(add(ROW_X[i], ROW_RIM));
   }
 
   let shown = -1;
@@ -250,7 +236,6 @@ h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spaci
   }
 
   // ---- Start ----
-  drawMenorah();
   drawCandles();
   if (N) {
     $('title').textContent = `${ORD[N]} night`;
