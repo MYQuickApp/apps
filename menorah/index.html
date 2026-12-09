@@ -187,7 +187,6 @@ h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spaci
     const full = count >= needed;
     $('status').textContent = count === 0 ? 'No candles lit yet' : full ? `All ${WORD[needed]} lights are burning` : `${count} of ${needed} lit`;
     $('how').classList.toggle('hidden', full);
-    $('qr').classList.toggle('hidden', full);
     $('done').classList.toggle('hidden', !full);
     shown = count;
   }
@@ -266,7 +265,7 @@ h1{font-weight:500;font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spaci
     $('how').textContent = 'Have a friend scan this with their phone camera. Each new person lights one candle, starting with the shamash.';
     drawQR();
     $('qr').classList.remove('hidden'); $('how').classList.remove('hidden');
-    $('done').textContent = 'Your menorah is fully lit. Chag Chanukah sameach!';
+    $('done').textContent = 'Your menorah is fully lit. Chag Chanukah sameach! Friends who scan your code still get a menorah of their own.';
     setLit(0);
     if (!configured) $('status').textContent = 'Not connected yet';
   } else {
