@@ -5,6 +5,11 @@
     "description": "Friends scan your menorah's QR code to light your Chanukah candles"
   },
   {
+    "slug": "next-coaster",
+    "name": "Next Coaster",
+    "description": "Which Magic Mountain coaster to ride next, from live and usual waits"
+  },
+  {
     "slug": "so-fast",
     "name": "So Fast",
     "description": "Morning routine checklist with a celebration at the end"
